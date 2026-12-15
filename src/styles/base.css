@@ -1,0 +1,353 @@
+/**
+ * 基础样式与富文本排版
+ * ---------------------------------------------------------------------------
+ * 1. 浏览器默认样式重置
+ * 2. 通用工具类（page-container / section-head / page-head 等）
+ * 3. .prose 富文本内容排版（文章详情、归档摘要、编辑器预览共用）
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.25);
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+  background-clip: padding-box;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  工具类                                     */
+/* -------------------------------------------------------------------------- */
+
+.page-container {
+  width: min(var(--page-width), calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.page-head {
+  margin-bottom: 26px;
+}
+
+.page-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.page-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3.2vw, 34px);
+  letter-spacing: -0.02em;
+}
+
+.page-head p {
+  max-width: 720px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+
+.section-head p {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.page-result {
+  margin: 40px auto;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                             富文本内容排版 .prose                            */
+/* -------------------------------------------------------------------------- */
+
+.prose,
+.prose-editor {
+  color: var(--color-text);
+  font-size: 15.5px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.prose > *:first-child,
+.prose-editor > *:first-child {
+  margin-top: 0;
+}
+
+.prose > *:last-child,
+.prose-editor > *:last-child {
+  margin-bottom: 0;
+}
+
+.prose p,
+.prose-editor p {
+  margin: 0.9em 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose-editor h1,
+.prose-editor h2,
+.prose-editor h3,
+.prose-editor h4 {
+  margin: 1.5em 0 0.65em;
+  color: var(--color-text-strong);
+  line-height: 1.4;
+}
+
+.prose h1,
+.prose-editor h1 {
+  font-size: 1.7em;
+}
+
+.prose h2,
+.prose-editor h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-border-soft);
+  font-size: 1.38em;
+}
+
+.prose h3,
+.prose-editor h3 {
+  font-size: 1.18em;
+}
+
+.prose h4,
+.prose-editor h4 {
+  font-size: 1.04em;
+}
+
+.prose a,
+.prose-editor a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose strong,
+.prose-editor strong {
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+.prose ul,
+.prose-editor ul {
+  margin: 0.85em 0;
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+.prose ol,
+.prose-editor ol {
+  margin: 0.85em 0;
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+.prose li,
+.prose-editor li {
+  margin: 0.35em 0;
+}
+
+.prose li::marker,
+.prose-editor li::marker {
+  color: var(--color-primary);
+}
+
+.prose blockquote,
+.prose-editor blockquote {
+  margin: 1.2em 0;
+  padding: 12px 18px;
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0 10px 10px 0;
+  background: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+}
+
+.prose blockquote p,
+.prose-editor blockquote p {
+  margin: 0.3em 0;
+}
+
+.prose code,
+.prose-editor code {
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background: var(--color-surface-3);
+  color: var(--color-primary-strong);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.prose pre,
+.prose-editor pre {
+  margin: 1.2em 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: var(--color-code-bg);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  line-height: 1.7;
+}
+
+.prose pre code,
+.prose-editor pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.prose img,
+.prose-editor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.prose hr,
+.prose-editor hr {
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px dashed var(--color-border);
+}
+
+.prose table,
+.prose-editor table {
+  width: 100%;
+  margin: 1.2em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.prose th,
+.prose td,
+.prose-editor th,
+.prose-editor td {
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.prose th,
+.prose-editor th {
+  background: var(--color-surface-2);
+  font-weight: 600;
+}

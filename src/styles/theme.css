@@ -1,0 +1,99 @@
+/**
+ * 主题变量
+ * ---------------------------------------------------------------------------
+ * 全站统一的 Design Token（颜色、阴影、圆角、字体、动效）。
+ * 浅色与暗色通过 <html data-theme="dark"> 切换，ThemeContext 负责同步该属性。
+ */
+:root {
+  color-scheme: light;
+
+  /* 品牌色与语义色 */
+  --color-primary: #6366f1;
+  --color-primary-strong: #4f46e5;
+  --color-primary-soft: rgba(99, 102, 241, 0.1);
+  --color-primary-border: rgba(99, 102, 241, 0.28);
+  --color-accent: #ec4899;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  /* 背景与表面 */
+  --color-bg: #f5f6fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-surface-3: #f1f5f9;
+  --color-header-bg: rgba(255, 255, 255, 0.82);
+  --color-code-bg: #0f172a;
+
+  /* 文字 */
+  --color-text: #1e293b;
+  --color-text-strong: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-tertiary: #94a3b8;
+  --color-text-inverse: #ffffff;
+
+  /* 边框与分隔 */
+  --color-border: #e2e8f0;
+  --color-border-soft: #eef2f7;
+
+  /* 阴影 */
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.14);
+  --shadow-primary: 0 12px 26px rgba(99, 102, 241, 0.28);
+
+  /* 圆角 */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* 布局与字体 */
+  --page-width: 1180px;
+  --header-height: 68px;
+  --font-sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SFMono-Regular', monospace;
+
+  /* 渐变与动效 */
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%);
+  --gradient-hero: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.16), transparent 42%),
+    radial-gradient(circle at 85% 10%, rgba(236, 72, 153, 0.12), transparent 38%),
+    linear-gradient(180deg, #eef2ff 0%, var(--color-bg) 78%);
+  --transition-fast: 0.16s ease;
+  --transition-base: 0.24s ease;
+}
+
+/* 暗色主题 */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #818cf8;
+  --color-primary-strong: #a5b4fc;
+  --color-primary-soft: rgba(129, 140, 248, 0.14);
+  --color-primary-border: rgba(129, 140, 248, 0.35);
+  --color-accent: #f472b6;
+
+  --color-bg: #080d1a;
+  --color-surface: #111827;
+  --color-surface-2: #0f172a;
+  --color-surface-3: #172033;
+  --color-header-bg: rgba(8, 13, 26, 0.82);
+  --color-code-bg: #050a14;
+
+  --color-text: #e2e8f0;
+  --color-text-strong: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-tertiary: #64748b;
+
+  --color-border: #1e293b;
+  --color-border-soft: #172033;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.5);
+  --shadow-primary: 0 12px 26px rgba(79, 70, 229, 0.4);
+
+  --gradient-hero: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.22), transparent 42%),
+    radial-gradient(circle at 85% 10%, rgba(236, 72, 153, 0.16), transparent 38%),
+    linear-gradient(180deg, #0c1226 0%, var(--color-bg) 78%);
+}
