@@ -138,13 +138,19 @@ npm install
 # 3. 启动开发服务器（默认 http://localhost:5173）
 npm run dev
 
-# 4. 生产构建（输出到 dist/）
+# 4. 生产构建（根路径部署，输出到 dist/）
 npm run build
 
 # 5. 本地预览生产构建（默认 http://localhost:4173）
 npm run preview
 
-# 6. 代码检查
+# 6. GitHub Pages 专用构建（base=/my-blog-app/，自动生成 404.html 与 .nojekyll）
+npm run build:pages
+
+# 7. 构建并发布到 gh-pages 分支（需要本机 git 对 origin 有推送权限）
+npm run deploy:pages
+
+# 8. 代码检查
 npm run lint
 ```
 
@@ -164,8 +170,9 @@ VITE_MOCK_API_BASE_URL=https://你的项目地址.mockapi.io
 
 ### 构建与检查结果（本地验证记录）
 
-- `npm run lint`：0 warnings，0 errors（38 个文件）。
+- `npm run lint`：0 warnings，0 errors。
 - `npm run build`：构建成功；产物 JS 约 1.8 MB（gzip 约 559 KB），CSS 约 46 KB（gzip 约 9 KB）。
+- `npm run build:pages`：构建成功，资源前缀为 `/my-blog-app/`，生成 `dist/404.html` 与 `dist/.nojekyll`；`npm run deploy:pages` 会把构建产物发布到 `gh-pages` 分支，由 GitHub Pages 提供访问。
 - 构建时 Vite 会给出“部分 chunk 超过 500 kB”的提示，这是 Ant Design / Recharts 体积导致的性能建议，不影响运行；后续可通过路由懒加载或手动分包优化。
 
 ---
@@ -174,6 +181,8 @@ VITE_MOCK_API_BASE_URL=https://你的项目地址.mockapi.io
 
 ```text
 my-blog-app/
+├─ scripts/build-pages.mjs       # Pages 子路径构建脚本（404.html / .nojekyll）
+├─ scripts/deploy-pages.mjs      # 把 dist/ 发布到 gh-pages 分支
 ├─ public/
 │  ├─ avatars/                 # 6 个 SVG 演示头像
 │  ├─ icons/                   # PWA 图标（192 / 512 / apple-touch-icon）
@@ -306,6 +315,13 @@ mockAPI 云端 REST 接口
 
 本项目是纯静态 SPA，构建产物在 `dist/`，可部署到任意静态托管平台。由于使用 `BrowserRouter`，需要配置“所有路径回退到 `index.html`”。接口请求直接访问 mockAPI，无需额外后端服务；但部署站点必须能够访问互联网。
 
+当前课程版本已部署到 **GitHub Pages**：
+
+- 在线博客：**https://kingkingcomeout-commits.github.io/my-blog-app/**
+- 部署方式：仓库 Settings → Pages 的 Source 选择 “Deploy from a branch”，分支 `gh-pages`、目录 `/`（根目录）。本地执行 `npm run deploy:pages`，脚本会先以 `--base=/my-blog-app/` 构建，再创建一个独立的临时仓库把 `dist/` 推到 `gh-pages` 分支。
+- 子路径适配：`scripts/build-pages.mjs` 以 `--base=/my-blog-app/` 构建；`BrowserRouter` 使用 `import.meta.env.BASE_URL` 作为 `basename`；运行时代码中的本地头像路径统一通过 `src/utils/assets.js` 解析；`public/sw.js` 根据 Service Worker scope 计算预缓存与离线回退路径；`dist/404.html` 保证深链接刷新可用。
+- 更新流程：修改代码后先 `git push origin main` 提交源码，再执行 `npm run deploy:pages` 更新站点；若更换了仓库名或部署路径，需要同步修改 `scripts/build-pages.mjs` 中的 `--base` 与 `src/utils/assets.js` 的用法。
+
 ### Vercel
 
 1. 将仓库推送到 GitHub / Gitee 后，在 Vercel 中 Import Project。
@@ -344,7 +360,7 @@ server {
 ### 其它说明
 
 - 直接双击 `dist/index.html` 无法正常访问（浏览器 `file://` 下路由与模块加载受限），请使用静态服务器或托管平台。
-- PWA 依赖 HTTPS 或 localhost；Service Worker 仅在 `npm run build` 后的生产环境注册，开发环境不会注册。
+- PWA 依赖 HTTPS 或 localhost；Service Worker 仅在 `npm run build` 后的生产环境注册，开发环境不会注册。部署到 GitHub Pages 时请使用 `npm run build:pages`，否则子路径下的资源与路由会不正确。
 - Service Worker 安装时会从 `index.html` 解析并预缓存当前构建的 JS/CSS，首次访问完成后还会主动缓存当前用户与文章列表，因此第一次打开后断网刷新也能阅读；后续的 GET 响应继续走网络优先缓存。**离线只能读取缓存数据，发布 / 编辑 / 删除 / 登录 / 注册等写操作必须联网**。
 - 发布新版本时请修改 `public/sw.js` 顶部的 `CACHE_VERSION`（如 `moji-blog-v3`），以便旧缓存被清理，用户能拿到新资源。
 
@@ -369,6 +385,6 @@ server {
 - 课设题目：博客系统的设计与开发
 - 源码仓库：https://github.com/kingkingcomeout-commits/my-blog-app
 - 数据服务：课程指南提供的 mockAPI 云端项目（地址见 `.env.example`）
-- 在线博客：`（待部署后填写）`
+- 在线博客：https://kingkingcomeout-commits.github.io/my-blog-app/
 
 > 详细的课程设计报告、任务书与答辩记录表随课程提交材料提交；提交用的源码压缩包按“学号-姓名-react课程设计”格式命名。

@@ -39,6 +39,7 @@ import {
 import { formatDateTime } from '../utils/format';
 import { canManagePost } from '../utils/permissions';
 import { isRichTextEmpty } from '../utils/sanitize';
+import { resolveAssetUrl } from '../utils/assets';
 
 const DEFAULT_FORM_VALUES = {
   title: '',
@@ -326,7 +327,7 @@ function PostEditor({ post, isEdit }) {
             title={<span><UserOutlined /> 当前作者</span>}
           >
             <div className="write-author">
-              <Avatar src={currentUser?.avatar} size={48}>
+              <Avatar src={resolveAssetUrl(currentUser?.avatar)} size={48}>
                 {currentUser?.name?.slice(0, 1)}
               </Avatar>
               <div>

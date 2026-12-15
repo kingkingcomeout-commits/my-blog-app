@@ -10,6 +10,7 @@ import { ClockCircleOutlined } from '@ant-design/icons';
 import { useAuth } from '../hooks/useAuth';
 import { getCategoryMeta } from '../utils/constants';
 import { formatDateTime, estimateReadingTime } from '../utils/format';
+import { resolveAssetUrl } from '../utils/assets';
 
 export default function ArchiveItem({ post }) {
   const { getUserById, getUserByUsername } = useAuth();
@@ -32,7 +33,7 @@ export default function ArchiveItem({ post }) {
         </div>
         {post.summary && <p className="archive-item-summary">{post.summary}</p>}
         <div className="archive-item-meta">
-          <Avatar src={author?.avatar} size={22}>
+          <Avatar src={resolveAssetUrl(author?.avatar)} size={22}>
             {(author?.name || post.author || '?').slice(0, 1)}
           </Avatar>
           <span>{author?.name || post.author}</span>

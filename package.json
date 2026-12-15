@@ -2,11 +2,13 @@
   "name": "moji-blog",
   "private": true,
   "version": "1.0.0",
-  "description": "墨记 Blog：基于 React + Ant Design 的前端博客系统（Mock 数据，课程设计）",
+  "description": "墨记 Blog：基于 React + Ant Design + mockAPI 的前端博客系统（课程设计）",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "deploy:pages": "node scripts/build-pages.mjs && node scripts/deploy-pages.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

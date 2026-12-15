@@ -34,6 +34,7 @@ import {
   getCategoryMeta,
 } from '../utils/constants';
 import { countContentWords, formatDate, stripHtml, toTimestamp } from '../utils/format';
+import { resolveAssetUrl } from '../utils/assets';
 
 export default function Home() {
   usePageTitle('首页');
@@ -250,7 +251,7 @@ export default function Home() {
                 <h3>{featuredPost.title}</h3>
                 <p>{featuredPost.summary}</p>
                 <div className="hero-feature-footer">
-                  <Avatar src={featuredAuthor?.avatar} size={34}>
+                  <Avatar src={resolveAssetUrl(featuredAuthor?.avatar)} size={34}>
                     {(featuredAuthor?.name || featuredPost.author || '?').slice(0, 1)}
                   </Avatar>
                   <div>

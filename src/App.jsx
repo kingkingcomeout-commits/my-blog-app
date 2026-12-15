@@ -37,6 +37,12 @@ import Admin from './pages/Admin';
 import NotFound from './pages/NotFound';
 
 /**
+ * 路由 basename：本地根路径部署时为 /，GitHub Pages 项目站点时为 /my-blog-app。
+ * Vite 的 BASE_URL 带尾部斜杠，React Router 的 basename 需要去掉尾部斜杠。
+ */
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
+/**
  * 数据门：mockAPI 是异步接口，首次进入时必须先等待用户与文章加载完成。
  * 加载期间显示 Loading，失败时给出错误说明和重试按钮，避免页面在数据空档期闪现。
  */
@@ -117,7 +123,7 @@ function AppRoutes() {
     >
       <AntdApp>
         <DataGate>
-          <BrowserRouter>
+          <BrowserRouter basename={ROUTER_BASENAME}>
             <Routes>
               <Route element={<AppLayout />}>
                 {/* 公开页面 */}

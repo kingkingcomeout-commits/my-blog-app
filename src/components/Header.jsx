@@ -26,6 +26,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import { APP_NAME } from '../utils/constants';
+import { resolveAssetUrl } from '../utils/assets';
 
 export default function Header() {
   const { currentUser, isAdmin, logout } = useAuth();
@@ -156,7 +157,7 @@ export default function Header() {
           {currentUser ? (
             <Dropdown menu={{ items: userMenuItems, onClick: onUserMenuClick }} trigger={['click']} placement="bottomRight">
               <button type="button" className="user-trigger" aria-label="打开用户菜单">
-                <Avatar src={currentUser.avatar} size={34}>{currentUser.name?.slice(0, 1)}</Avatar>
+                <Avatar src={resolveAssetUrl(currentUser.avatar)} size={34}>{currentUser.name?.slice(0, 1)}</Avatar>
                 <span className="user-trigger-name">{currentUser.name || currentUser.username}</span>
               </button>
             </Dropdown>
@@ -213,7 +214,7 @@ export default function Header() {
           {currentUser ? (
             <>
               <div className="mobile-user-card">
-                <Avatar src={currentUser.avatar} size={44}>{currentUser.name?.slice(0, 1)}</Avatar>
+                <Avatar src={resolveAssetUrl(currentUser.avatar)} size={44}>{currentUser.name?.slice(0, 1)}</Avatar>
                 <div>
                   <strong>{currentUser.name || currentUser.username}</strong>
                   <span>{isAdmin ? '管理员' : '普通用户'}</span>

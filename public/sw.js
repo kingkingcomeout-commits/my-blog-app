@@ -13,22 +13,27 @@
  *
  * 发布新版本时请同步修改 CACHE_VERSION，以清理旧缓存。
  */
-const CACHE_VERSION = 'moji-blog-v2';
+const CACHE_VERSION = 'moji-blog-v3';
+
+// 兼容根路径部署（/）与 GitHub Pages 项目子路径部署（/my-blog-app/）：
+// self.registration.scope 是 Service Worker 的生效范围，始终以 / 结尾。
+const BASE_PATH = new URL(self.registration.scope).pathname;
+const INDEX_URL = `${BASE_PATH}index.html`;
 
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/favicon.svg',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
-  '/avatars/default.svg',
-  '/avatars/admin.svg',
-  '/avatars/demo.svg',
-  '/avatars/pigstar.svg',
-  '/avatars/luna.svg',
-  '/avatars/chen.svg',
+  BASE_PATH,
+  INDEX_URL,
+  `${BASE_PATH}favicon.svg`,
+  `${BASE_PATH}manifest.webmanifest`,
+  `${BASE_PATH}icons/icon-192.png`,
+  `${BASE_PATH}icons/icon-512.png`,
+  `${BASE_PATH}icons/apple-touch-icon.png`,
+  `${BASE_PATH}avatars/default.svg`,
+  `${BASE_PATH}avatars/admin.svg`,
+  `${BASE_PATH}avatars/demo.svg`,
+  `${BASE_PATH}avatars/pigstar.svg`,
+  `${BASE_PATH}avatars/luna.svg`,
+  `${BASE_PATH}avatars/chen.svg`,
 ];
 
 /**
@@ -36,14 +41,16 @@ const PRECACHE_URLS = [
  * 这些文件名每次构建都会变化，无法写死在 public/sw.js 里，因此在 install 阶段
  * 读取 index.html 中的 /assets/... 引用并加入缓存。这样用户第一次打开页面后
  * 即使 Service Worker 尚未接管首轮资源请求，断网刷新也能加载完整的应用外壳。
+ * 同时兼容 base=/ 和 base=/my-blog-app/：资源 URL 以实际构建出的路径为准，
+ * 再转换成同源绝对地址写入缓存，避免子路径部署时匹配不到。
  */
 async function cacheBuildAssets(cache) {
   try {
-    const response = await fetch('/index.html', { cache: 'reload' });
+    const response = await fetch(INDEX_URL, { cache: 'reload' });
     if (!response.ok) return;
     const html = await response.text();
-    const assetUrls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)]
-      .map((match) => match[1]);
+    const assetUrls = [...html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)]
+      .map((match) => new URL(match[1], self.location.origin).href);
     if (assetUrls.length > 0) {
       await cache.addAll([...new Set(assetUrls)]);
     }
@@ -130,7 +137,7 @@ self.addEventListener('fetch', (event) => {
 
   // 其余跨域请求（例如用户自行填写的外链头像）交回浏览器处理
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/sw.js') return;
+  if (url.pathname === `${BASE_PATH}sw.js`) return;
 
   // 页面导航：网络优先，离线回退到缓存的首页
   if (request.mode === 'navigate') {
@@ -139,13 +146,15 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy));
+            caches.open(CACHE_VERSION).then((cache) => cache.put(INDEX_URL, copy));
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match('/index.html', { ignoreVary: true });
-          return cached || (await caches.match('/', { ignoreVary: true })) || Response.error();
+          const cached = await caches.match(INDEX_URL, { ignoreVary: true });
+          return cached
+            || (await caches.match(BASE_PATH, { ignoreVary: true }))
+            || Response.error();
         }),
     );
     return;

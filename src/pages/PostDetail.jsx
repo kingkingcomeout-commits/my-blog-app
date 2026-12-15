@@ -36,6 +36,7 @@ import {
 } from '../utils/format';
 import { canManagePost, normalizeUsername } from '../utils/permissions';
 import { sanitizeHtml } from '../utils/sanitize';
+import { resolveAssetUrl } from '../utils/assets';
 
 export default function PostDetail() {
   const { id } = useParams();
@@ -132,7 +133,7 @@ export default function PostDetail() {
           <Card className="post-detail-card">
             <div className="post-detail-meta">
               <div className="post-detail-author">
-                <Avatar src={author?.avatar} size={42}>
+                <Avatar src={resolveAssetUrl(author?.avatar)} size={42}>
                   {(author?.name || post.author || '?').slice(0, 1)}
                 </Avatar>
                 <div>
@@ -194,7 +195,7 @@ export default function PostDetail() {
         <aside className="post-detail-sidebar">
           <Card className="detail-side-card">
             <div className="detail-author-card">
-              <Avatar src={author?.avatar} size={60}>
+              <Avatar src={resolveAssetUrl(author?.avatar)} size={60}>
                 {(author?.name || post.author || '?').slice(0, 1)}
               </Avatar>
               <div>

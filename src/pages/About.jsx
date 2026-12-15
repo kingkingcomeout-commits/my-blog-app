@@ -47,6 +47,7 @@ import { ROLE_LABELS } from '../utils/constants';
 import { countContentWords, estimateReadingTime, formatDate, toTimestamp } from '../utils/format';
 import { normalizeUsername } from '../utils/permissions';
 import { isValidAvatarUrl, isValidProfileUrl } from '../utils/validators';
+import { resolveAssetUrl } from '../utils/assets';
 
 /** 把逗号分隔的字符串转成 Select 的 tags 数组 */
 function toTagList(value) {
@@ -224,7 +225,7 @@ export default function About() {
           <div className="about-avatar-wrap">
             <Avatar
               size={104}
-              src={profile.avatar}
+              src={resolveAssetUrl(profile.avatar)}
               icon={<UserOutlined />}
               alt={`${profile.name} 的头像`}
               onError={() => {

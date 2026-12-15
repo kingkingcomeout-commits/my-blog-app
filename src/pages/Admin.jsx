@@ -36,6 +36,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { ROLE_LABELS } from '../utils/constants';
 import { countContentWords, formatDate } from '../utils/format';
 import { normalizeUsername } from '../utils/permissions';
+import { resolveAssetUrl } from '../utils/assets';
 
 /** 角色下拉选项 */
 const ROLE_OPTIONS = [
@@ -121,7 +122,7 @@ export default function Admin() {
       key: 'user',
       render: (_, user) => (
         <div className="admin-user-cell">
-          <Avatar src={user.avatar} size={40} icon={<UserOutlined />} alt={`${user.name} 的头像`} />
+          <Avatar src={resolveAssetUrl(user.avatar)} size={40} icon={<UserOutlined />} alt={`${user.name} 的头像`} />
           <div className="admin-user-meta">
             <strong>{user.name}</strong>
             <span>@{user.username}</span>

@@ -10,6 +10,7 @@ import { ClockCircleOutlined, EyeOutlined } from '@ant-design/icons';
 import { useAuth } from '../hooks/useAuth';
 import { getCategoryMeta } from '../utils/constants';
 import { formatDate, estimateReadingTime } from '../utils/format';
+import { resolveAssetUrl } from '../utils/assets';
 
 export default function PostCard({ post }) {
   const { getUserById, getUserByUsername } = useAuth();
@@ -53,7 +54,7 @@ export default function PostCard({ post }) {
 
         <div className="post-card-footer">
           <div className="post-card-author">
-            <Avatar src={author?.avatar} size={30}>
+            <Avatar src={resolveAssetUrl(author?.avatar)} size={30}>
               {(author?.name || post.author || '?').slice(0, 1)}
             </Avatar>
             <div className="post-card-author-info">

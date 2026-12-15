@@ -30,7 +30,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const handledByServiceWorker = Boolean(navigator.serviceWorker.controller);
 
     navigator.serviceWorker
-      .register('/sw.js')
+      .register(`${import.meta.env.BASE_URL}sw.js`)
       .then(() => navigator.serviceWorker.ready)
       .then((registration) => {
         if (handledByServiceWorker || !registration.active) return;

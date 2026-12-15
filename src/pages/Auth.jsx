@@ -35,6 +35,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { APP_NAME, DEMO_ACCOUNTS, ROLE_LABELS } from '../utils/constants';
+import { resolveAssetUrl } from '../utils/assets';
 import {
   EMAIL_PATTERN,
   PASSWORD_PATTERN,
@@ -137,7 +138,7 @@ export default function Auth() {
     return (
       <div className="auth-page">
         <Card className="auth-logged-card">
-          <Avatar src={currentUser.avatar} size={72}>
+          <Avatar src={resolveAssetUrl(currentUser.avatar)} size={72}>
             {currentUser.name?.slice(0, 1)}
           </Avatar>
           <h2>你好，{currentUser.name || currentUser.username}</h2>
@@ -272,7 +273,7 @@ export default function Auth() {
                               onClick={() => fillDemoAccount(demo)}
                               title={`填入 ${demo.username} 的账号`}
                             >
-                              <Avatar src={demo.avatar} size={30}>
+                              <Avatar src={resolveAssetUrl(demo.avatar)} size={30}>
                                 {demo.name?.slice(0, 1)}
                               </Avatar>
                               <span className="demo-account-info">
