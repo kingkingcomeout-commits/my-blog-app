@@ -10,10 +10,36 @@
  * 该脚本只负责构建；真正的发布会由 scripts/deploy-pages.mjs 把 dist/ 推到 gh-pages 分支。
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  rmdirSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { join, resolve } from 'node:path';
+
+/**
+ * 递归删除目录。
+ * 在 Windows + Node 24 下，fs.rmSync 对路径中含中文的目录可能静默失败，
+ * 导致历史构建的旧 JS/CSS 残留在 dist 中；这里改用手动逐文件删除。
+ */
+function removeDirectory(target) {
+  if (!existsSync(target)) return;
+  for (const entry of readdirSync(target, { withFileTypes: true })) {
+    const child = join(target, entry.name);
+    if (entry.isDirectory()) removeDirectory(child);
+    else unlinkSync(child);
+  }
+  rmdirSync(target);
+}
 
 const viteBin = resolve('node_modules/vite/bin/vite.js');
+
+// 先清空 dist，避免历史构建的旧 JS/CSS 残留（旧资源可能被直接访问，且不应混入新站点）
+removeDirectory(resolve('dist'));
+
 const result = spawnSync(process.execPath, [viteBin, 'build', '--base=/my-blog-app/'], {
   stdio: 'inherit',
 });

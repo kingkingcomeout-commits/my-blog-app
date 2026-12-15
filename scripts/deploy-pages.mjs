@@ -10,7 +10,7 @@
  * 依赖本地 git 身份与对 origin 的推送权限；GitHub 认证沿用本机现有凭据。
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -22,6 +22,20 @@ function runGit(args, options = {}) {
 function readGit(args, fallback = '') {
   const result = spawnSync('git', args, { encoding: 'utf8' });
   return result.status === 0 ? result.stdout.trim() : fallback;
+}
+
+/**
+ * 递归复制目录内容（逐文件复制）。
+ * 这里不用 fs.cpSync：在 Windows + Node 24 环境下 cpSync 会触发 0xC0000409 崩溃。
+ */
+function copyDirectory(source, target) {
+  mkdirSync(target, { recursive: true });
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const from = join(source, entry.name);
+    const to = join(target, entry.name);
+    if (entry.isDirectory()) copyDirectory(from, to);
+    else copyFileSync(from, to);
+  }
 }
 
 const distDir = resolve('dist');
@@ -49,7 +63,7 @@ const pushArgs = [
 
 const tempDir = mkdtempSync(join(tmpdir(), 'moji-blog-gh-pages-'));
 try {
-  cpSync(distDir, tempDir, { recursive: true });
+  copyDirectory(distDir, tempDir);
   runGit(['init', '-b', 'gh-pages'], { cwd: tempDir });
   runGit(['add', '-A'], { cwd: tempDir });
   runGit(['commit', '-m', `deploy: ${new Date().toISOString()}`], {
