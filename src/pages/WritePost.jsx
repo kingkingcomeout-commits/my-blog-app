@@ -37,6 +37,7 @@ import {
   ROLE_LABELS,
 } from '../utils/constants';
 import { formatDateTime } from '../utils/format';
+import { canManagePost } from '../utils/permissions';
 import { isRichTextEmpty } from '../utils/sanitize';
 
 const DEFAULT_FORM_VALUES = {
@@ -57,8 +58,7 @@ export default function WritePost() {
   usePageTitle(isEdit ? '编辑文章' : '写文章');
 
   const post = isEdit ? posts.find((item) => item.id === id) : null;
-  const canManage = post && currentUser
-    && (currentUser.role === 'admin' || post.authorId === currentUser.id);
+  const canManage = Boolean(post && canManagePost(post, currentUser));
 
   // 编辑页：文章不存在
   if (isEdit && !post) {

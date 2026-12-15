@@ -4,11 +4,11 @@
  * 功能：
  *   - 站点数据概览：用户数、管理员数、文章数、累计字数
  *   - 用户搜索与角色管理：管理员可将其他用户提升为管理员或降为普通用户
- *   - 恢复演示数据：清空本地存储并重新加载初始 Mock 数据
+ *   - 刷新云端数据：重新从老师提供的 mockAPI 读取用户与文章
  *
  * 权限说明：
  *   - 不能修改自己的角色，避免管理员误操作后失去管理权限；
- *   - 后端（Mock API）同样会校验操作者是否为管理员，页面禁用只是第一层体验保护。
+ *   - API 层会再次校验操作者是否为管理员，页面禁用只是第一层体验保护。
  */
 import { useMemo, useState } from 'react';
 import {
@@ -35,7 +35,7 @@ import { usePosts } from '../hooks/usePosts';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { ROLE_LABELS } from '../utils/constants';
 import { countContentWords, formatDate } from '../utils/format';
-import { resetAllStorage } from '../utils/storage';
+import { normalizeUsername } from '../utils/permissions';
 
 /** 角色下拉选项 */
 const ROLE_OPTIONS = [
@@ -45,20 +45,28 @@ const ROLE_OPTIONS = [
 
 export default function Admin() {
   usePageTitle('管理后台');
-  const { users, currentUser, updateUserRole } = useAuth();
-  const { posts } = usePosts();
-  const { message, modal } = App.useApp();
+  const { users, currentUser, updateUserRole, refreshUsers } = useAuth();
+  const { posts, refreshPosts } = usePosts();
+  const { message } = App.useApp();
   const [keyword, setKeyword] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  /** 每个用户发布的文章数量，用于表格展示 */
+  /**
+   * 每个用户发布的文章数量，用于表格展示。
+   * 云端旧文章可能没有 authorId，此时按作者用户名回退匹配。
+   */
   const postCountMap = useMemo(() => {
     const map = {};
     posts.forEach((post) => {
-      map[post.authorId] = (map[post.authorId] || 0) + 1;
+      const key = post.authorId
+        || users.find((user) => (
+          normalizeUsername(user.username) === normalizeUsername(post.author)
+        ))?.id;
+      if (key) map[key] = (map[key] || 0) + 1;
     });
     return map;
-  }, [posts]);
+  }, [posts, users]);
 
   /** 站点统计 */
   const stats = useMemo(() => ({
@@ -93,21 +101,17 @@ export default function Admin() {
     }
   };
 
-  /** 恢复演示数据：二次确认后清空本地存储并刷新页面 */
-  const handleResetDemo = () => {
-    modal.confirm({
-      title: '确定要恢复演示数据吗？',
-      content: '此操作会清空浏览器中保存的用户、文章、主题和登录状态，并恢复最初的 Mock 数据，且无法撤销。',
-      okText: '确认恢复',
-      cancelText: '取消',
-      okButtonProps: { danger: true },
-      onOk: () => {
-        resetAllStorage();
-        message.success('演示数据已恢复，页面即将刷新');
-        // 延迟刷新，让成功提示有机会展示
-        window.setTimeout(() => window.location.reload(), 350);
-      },
-    });
+  /** 重新从 mockAPI 加载用户与文章；不会清空本地主题与登录会话 */
+  const handleRefreshData = async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([refreshUsers(), refreshPosts()]);
+      message.success('已刷新云端用户与文章数据');
+    } catch (error) {
+      message.error(error.message || '刷新失败，请检查网络后重试');
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   /** 用户表格列定义 */
@@ -199,7 +203,13 @@ export default function Admin() {
           <h1>用户与角色管理</h1>
           <p>查看站点数据，调整成员角色。管理员可以管理全部文章和用户。</p>
         </div>
-        <Button icon={<ReloadOutlined />} onClick={handleResetDemo}>恢复演示数据</Button>
+        <Button
+          icon={<ReloadOutlined />}
+          onClick={handleRefreshData}
+          loading={refreshing}
+        >
+          刷新云端数据
+        </Button>
       </header>
 
       {/* 统计卡片 */}

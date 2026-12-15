@@ -32,10 +32,9 @@ import {
   UserAddOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { DEFAULT_USERS } from '../api/mockData';
 import { useAuth } from '../hooks/useAuth';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { APP_NAME, ROLE_LABELS } from '../utils/constants';
+import { APP_NAME, DEMO_ACCOUNTS, ROLE_LABELS } from '../utils/constants';
 import {
   EMAIL_PATTERN,
   PASSWORD_PATTERN,
@@ -176,7 +175,7 @@ export default function Auth() {
           <h1>欢迎来到，<br />记录思考的地方。</h1>
           <p className="auth-intro-desc">
             登录后即可发布文章、管理个人资料并查看归档统计。
-            当前为课程设计 Mock 版本，所有数据仅保存在你的浏览器中。
+            当前项目的用户与文章通过课程提供的 mockAPI 云端接口保存，需要联网访问。
           </p>
           <ul className="auth-feature-list">
             {AUTH_FEATURES.map((feature) => (
@@ -265,7 +264,7 @@ export default function Auth() {
                           <span>点击即可自动填入</span>
                         </div>
                         <div className="demo-account-list">
-                          {DEFAULT_USERS.map((demo) => (
+                          {DEMO_ACCOUNTS.map((demo) => (
                             <button
                               key={demo.id}
                               type="button"
@@ -286,7 +285,7 @@ export default function Auth() {
                             </button>
                           ))}
                         </div>
-                        <p className="demo-accounts-tip">演示密码格式统一，点击账号即可填入，无需手动输入。</p>
+                        <p className="demo-accounts-tip">演示账号来自课程提供的 mockAPI 项目，点击即可填入；普通用户可在注册页自行创建账号。</p>
                       </div>
                     </>
                   ),

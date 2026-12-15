@@ -40,7 +40,7 @@ export const CATEGORY_OPTIONS = CATEGORIES.map((item) => ({ label: item, value: 
 export const PRESET_TAGS = [
   'React', 'JavaScript', 'CSS', 'Vite', 'Ant Design', 'React Router', 'Hooks',
   'Context', '工程化', '表单', '富文本', '权限', '状态管理', 'Recharts', '图表',
-  'Mock', '设计', '交互', '归档', '效率', '读书', '笔记', '成长', '旅行', '摄影',
+  'Mock', 'MockAPI', '设计', '交互', '归档', '效率', '读书', '笔记', '成长', '旅行', '摄影',
   '美食', '武汉', '攻略', '生活', '年度总结',
 ];
 
@@ -49,6 +49,21 @@ export const ROLE_LABELS = {
   admin: '管理员',
   user: '普通用户',
 };
+
+/**
+ * 登录页演示账号（仅包含老师提供的 mockAPI 项目中的公开演示账号）。
+ * 注意：不要在代码里列出其他同学注册的账号与密码。
+ */
+export const DEMO_ACCOUNTS = [
+  {
+    id: 'demo_teacher',
+    username: 'teacher',
+    password: 'demo123456',
+    name: 'teacher 老师',
+    role: 'admin',
+    avatar: '/avatars/admin.svg',
+  },
+];
 
 /** 首页每页文章数 */
 export const POST_PAGE_SIZE = 6;

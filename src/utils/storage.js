@@ -1,19 +1,17 @@
 /**
- * 本地存储工具
+ * 浏览器本地存储工具
  * ---------------------------------------------------------------------------
- * 本项目是纯前端 Mock 版本，所有业务数据统一保存在浏览器本地：
- *   - localStorage   ：持久化用户、文章、主题等数据（关闭浏览器后仍保留）
- *   - sessionStorage ：保存「不记住我」时的登录会话（关闭标签页即失效）
+ * 业务数据（用户、文章）已经迁移到 mockAPI 云端，本地只保留两类状态：
+ *   - localStorage   ：主题偏好；勾选“保持登录”时也保存登录会话
+ *   - sessionStorage ：未勾选“保持登录”时的临时登录会话
  *
- * 这里集中封装了读写与会话管理，避免在业务代码中散落大量 try/catch。
- * 如果浏览器禁用了本地存储（如部分隐私模式），读写会自动降级为空数据，
- * 页面仍可打开，只是无法持久化。
+ * 这里集中封装读写与会话逻辑，避免业务代码中散落大量 try/catch。
+ * 若浏览器禁用了本地存储（如部分隐私模式），读写会自动降级，
+ * 页面仍可打开，只是无法记住主题和登录状态。
  */
 
 /** 所有本地存储键统一在此声明，修改数据结构版本号时只需改这里 */
 export const STORAGE_KEYS = Object.freeze({
-  USERS: 'my_blog_users_v1',
-  POSTS: 'my_blog_posts_v1',
   SESSION: 'my_blog_session_v1',
   THEME: 'my_blog_theme_v1',
 });
@@ -62,24 +60,18 @@ function getStorage(type) {
   }
 }
 
-/** 深拷贝普通对象/数组，防止 Mock 常量被业务代码直接修改 */
-export function cloneData(value) {
-  if (typeof structuredClone === 'function') return structuredClone(value);
-  return JSON.parse(JSON.stringify(value));
-}
-
 /* ------------------------------ 登录会话管理 ------------------------------ */
 
 /**
  * 保存登录会话。
- * @param {string} userId 用户 id
+ * @param {string} userId 用户 id（mockAPI 返回的字符串 id）
  * @param {boolean} remember 是否长期记住：true 写入 localStorage，false 写入 sessionStorage
  */
 export function saveSession(userId, remember = true) {
-  const payload = { userId, loginAt: Date.now() };
+  const payload = { userId: String(userId), loginAt: Date.now() };
   const local = getStorage('localStorage');
   const session = getStorage('sessionStorage');
-  // 两个存储只保留一份会话，避免「记住我」与临时会话同时存在造成歧义
+  // 两个存储只保留一份会话，避免“记住我”与临时会话同时存在造成歧义
   removeItem(STORAGE_KEYS.SESSION, local);
   removeItem(STORAGE_KEYS.SESSION, session);
   if (remember) writeJson(STORAGE_KEYS.SESSION, payload, local);
@@ -97,12 +89,4 @@ export function readSession() {
 export function clearSession() {
   removeItem(STORAGE_KEYS.SESSION, getStorage('localStorage'));
   removeItem(STORAGE_KEYS.SESSION, getStorage('sessionStorage'));
-}
-
-/** 清空所有业务数据（管理员页的「恢复演示数据」会调用） */
-export function resetAllStorage() {
-  Object.values(STORAGE_KEYS).forEach((key) => {
-    removeItem(key, getStorage('localStorage'));
-    removeItem(key, getStorage('sessionStorage'));
-  });
 }

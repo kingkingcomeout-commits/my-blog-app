@@ -31,7 +31,7 @@ export default function Footer() {
           </div>
           <p>
             一个使用 React + Ant Design 构建的前端博客系统，
-            用 Mock 数据模拟后端接口，所有文章与用户数据保存在浏览器本地。
+            数据通过课程提供的 mockAPI 云端接口读写，需要联网访问。
           </p>
         </div>
 

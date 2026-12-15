@@ -34,6 +34,7 @@ import {
   formatDateTime,
   toTimestamp,
 } from '../utils/format';
+import { canManagePost, normalizeUsername } from '../utils/permissions';
 import { sanitizeHtml } from '../utils/sanitize';
 
 export default function PostDetail() {
@@ -48,10 +49,8 @@ export default function PostDetail() {
 
   const safeHtml = useMemo(() => sanitizeHtml(post?.content || ''), [post]);
 
-  // 当前登录用户是否有权管理这篇文章
-  const canManage = Boolean(
-    post && currentUser && (currentUser.role === 'admin' || post.authorId === currentUser.id),
-  );
+  // 当前登录用户是否有权管理这篇文章（与 API 层共用同一套权限规则）
+  const canManage = Boolean(post && canManagePost(post, currentUser));
 
   if (!post) {
     return (
@@ -74,9 +73,12 @@ export default function PostDetail() {
   const author = getUserById(post.authorId) || getUserByUsername(post.author);
   const readMinutes = estimateReadingTime(post.content);
 
-  const authorPosts = posts.filter(
-    (item) => item.id !== post.id && (item.authorId === post.authorId || item.author === post.author),
-  );
+  // 作者文章：优先按 authorId 匹配；旧文章没有 authorId 时回退到用户名比较
+  const authorPosts = posts.filter((item) => {
+    if (item.id === post.id) return false;
+    if (post.authorId) return item.authorId === post.authorId;
+    return normalizeUsername(item.author) === normalizeUsername(post.author);
+  });
 
   const relatedPosts = posts
     .filter((item) => {

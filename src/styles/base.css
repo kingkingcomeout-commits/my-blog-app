@@ -351,3 +351,31 @@ button {
   background: var(--color-surface-2);
   font-weight: 600;
 }
+
+/* ==========================================================================
+   云端数据门（DataGate）
+   首次加载 mockAPI 或加载失败时的全屏占位，保证用户看到明确的等待/重试反馈
+   ========================================================================== */
+.app-data-gate {
+  display: flex;
+  min-height: 100vh;
+  padding: 32px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.app-data-gate p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.app-data-gate .ant-result {
+  margin: 0;
+  padding: 0;
+}

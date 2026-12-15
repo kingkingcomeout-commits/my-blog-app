@@ -45,6 +45,7 @@ import { usePosts } from '../hooks/usePosts';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { ROLE_LABELS } from '../utils/constants';
 import { countContentWords, estimateReadingTime, formatDate, toTimestamp } from '../utils/format';
+import { normalizeUsername } from '../utils/permissions';
 import { isValidAvatarUrl, isValidProfileUrl } from '../utils/validators';
 
 /** 把逗号分隔的字符串转成 Select 的 tags 数组 */
@@ -94,7 +95,11 @@ export default function About() {
   /** 当前用户的文章，按时间倒序 */
   const myPosts = useMemo(
     () => posts
-      .filter((post) => post.authorId === currentUser?.id)
+      .filter((post) => (
+        post.authorId
+          ? String(post.authorId) === String(currentUser?.id || '')
+          : normalizeUsername(post.author) === normalizeUsername(currentUser?.username)
+      ))
       .sort((a, b) => toTimestamp(b.date) - toTimestamp(a.date)),
     [posts, currentUser],
   );
